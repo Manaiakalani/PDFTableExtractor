@@ -175,8 +175,13 @@ class PDFTableExtractor:
         # Remove completely empty rows and columns
         df = df.dropna(how='all').dropna(axis=1, how='all')
         
-        # Clean whitespace
-        df = df.applymap(lambda x: x.strip() if isinstance(x, str) else x)
+        # Clean whitespace. pandas 3 removed DataFrame.applymap; DataFrame.map
+        # is its replacement (added in pandas 2.1), so fall back for older pandas.
+        clean = lambda x: x.strip() if isinstance(x, str) else x
+        if hasattr(df, 'map'):
+            df = df.map(clean)
+        else:
+            df = df.applymap(clean)
         
         # Replace empty strings with NaN
         df = df.replace('', pd.NA)
